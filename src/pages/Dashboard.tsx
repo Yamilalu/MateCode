@@ -5,10 +5,11 @@ import { logoutUser } from "../services/authService";
 import { useAuth } from "../contexts/AuthContext";
 import {
     createTask,
-    getUserTasks,
+    subscribeToUserTasks,
     updateTask,
     deleteTask,
 } from "../services/taskService";
+import type { TaskData } from "../services/taskService";
 import {
     BookIcon,
     CheckSealIcon,
@@ -19,14 +20,7 @@ import {
     TrashIcon,
 } from "../components/MagicIcons";
 
-interface Task {
-    id: string;
-    userId: string;
-    title: string;
-    description: string;
-    completed: boolean;
-    createdAt: Date;
-}
+type Task = TaskData;
 
 export default function Dashboard() {
     const navigate = useNavigate();
@@ -85,22 +79,33 @@ export default function Dashboard() {
             );
         }
     };
-    useEffect(() => {
-        const loadTasks = async () => {
-            if (!user) return;
 
-            try {
-                const userTasks = await getUserTasks(user.uid);
-                setTasks(userTasks as Task[]);
-            } catch {
+    useEffect(() => {
+        if (!user) {
+            setTasks([]);
+            setLoading(false);
+            return;
+        }
+
+        setLoading(true);
+        setError("");
+
+        const unsubscribe = subscribeToUserTasks(
+            user.uid,
+            (updatedTasks) => {
+                setTasks(updatedTasks);
+                setLoading(false);
+            },
+            (error) => {
+                console.error("Error al escuchar las tareas:", error);
                 setError("No se pudieron cargar las tareas.");
-            } finally {
                 setLoading(false);
             }
-        };
+        );
 
-        loadTasks();
+        return () => unsubscribe();
     }, [user]);
+
 
     const handleCreateTask = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -115,9 +120,6 @@ export default function Dashboard() {
                 title,
                 description,
             });
-
-            const updatedTasks = await getUserTasks(user.uid);
-            setTasks(updatedTasks as Task[]);
 
             setTitle("");
             setDescription("");
@@ -134,15 +136,15 @@ export default function Dashboard() {
     };
 
     const handleToggleTask = async (task: Task) => {
+        if (!user) return;
+
         try {
+            setError("");
+
             await updateTask(task.id, {
                 completed: !task.completed,
             });
 
-            if (!user) return;
-
-            const updatedTasks = await getUserTasks(user.uid);
-            setTasks(updatedTasks as Task[]);
         } catch {
             setError("No se pudo actualizar la tarea.");
         }
@@ -185,9 +187,6 @@ export default function Dashboard() {
                 description: editDescription,
             });
 
-            const updatedTasks = await getUserTasks(user.uid);
-            setTasks(updatedTasks as Task[]);
-
             handleCancelEdit();
         } catch {
             setError("No se pudo actualizar la tarea.");
@@ -204,8 +203,6 @@ export default function Dashboard() {
                 handleCancelEdit();
             }
 
-            const updatedTasks = await getUserTasks(user.uid);
-            setTasks(updatedTasks as Task[]);
         } catch {
             setError("No se pudo eliminar la tarea.");
         }
@@ -420,11 +417,10 @@ export default function Dashboard() {
                                                         {task.title}
                                                     </strong>
                                                     <span
-                                                        className={`task-badge ${
-                                                            task.completed
-                                                                ? "task-badge--completed"
-                                                                : "task-badge--pending"
-                                                        }`}
+                                                        className={`task-badge ${task.completed
+                                                            ? "task-badge--completed"
+                                                            : "task-badge--pending"
+                                                            }`}
                                                     >
                                                         <SparkleIcon size={11} />
                                                         {task.completed ? "Completada" : "Pendiente"}

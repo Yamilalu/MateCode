@@ -10,6 +10,8 @@ import {
     updateDoc,
     deleteDoc,
     doc,
+    onSnapshot,
+    type Timestamp,
 } from "firebase/firestore";
 
 import { db } from "./firebase";
@@ -18,6 +20,15 @@ interface NewTask {
     userId: string;
     title: string;
     description: string;
+}
+
+export interface TaskData {
+    id: string;
+    userId: string;
+    title: string;
+    description: string;
+    completed: boolean;
+    createdAt: Timestamp | null;
 }
 
 // Crear una tarea
@@ -31,7 +42,7 @@ export const createTask = async (task: NewTask) => {
     return docRef.id;
 };
 
-// Obtener las tareas de un usuario
+// Obtener las tareas de un usuario (consulta puntual)
 export const getUserTasks = async (userId: string) => {
     const tasksQuery = query(
         collection(db, "tasks"),
@@ -45,6 +56,34 @@ export const getUserTasks = async (userId: string) => {
         id: document.id,
         ...document.data(),
     }));
+};
+
+// Escuchar cambios en tiempo real
+export const subscribeToUserTasks = (
+    userId: string,
+    onTasksChange: (tasks: TaskData[]) => void,
+    onError: (error: Error) => void
+) => {
+    const tasksQuery = query(
+        collection(db, "tasks"),
+        where("userId", "==", userId),
+        orderBy("createdAt", "desc")
+    );
+
+    const unsubscribe = onSnapshot(
+        tasksQuery,
+        (snapshot) => {
+            const tasks = snapshot.docs.map((document) => ({
+                id: document.id,
+                ...document.data(),
+            })) as TaskData[];
+
+            onTasksChange(tasks);
+        },
+        onError
+    );
+
+    return unsubscribe;
 };
 
 // Editar una tarea
