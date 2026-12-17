@@ -2,11 +2,13 @@
 
 MateCode es una aplicación web desarrollada con React y TypeScript que permite a los usuarios organizar sus tareas personales, administrar su progreso y recibir un resumen por correo electrónico.
 
-La aplicación cuenta con autenticación de usuarios, almacenamiento persistente en Firebase y una interfaz adaptable a distintos dispositivos.
+La aplicación cuenta con autenticación de usuarios, almacenamiento persistente en Firebase y una interfaz responsive, adaptable a distintos dispositivos.
 
 ## Demo
 
 **Aplicación en producción:** https://mate-code-navy.vercel.app/
+
+**Repositorio:** https://github.com/Yamilalu/MateCode
 
 ## Funcionalidades principales
 
@@ -37,10 +39,12 @@ La aplicación cuenta con autenticación de usuarios, almacenamiento persistente
 
 ## Estructura del proyecto
 
+```text
 MateCode/
 │
 ├── api/
-│   └── send-email.ts
+│   ├── send-email.ts
+│   └── send-email.test.ts
 │
 ├── public/
 │   ├── favicon.svg
@@ -62,6 +66,7 @@ MateCode/
 │   │
 │   ├── pages/
 │   │   ├── Dashboard.tsx
+│   │   ├── Dashboard.test.tsx
 │   │   ├── Login.tsx
 │   │   └── Register.tsx
 │   │
@@ -95,7 +100,7 @@ MateCode/
 ├── vercel.json
 ├── vite.config.ts
 └── README.md
-
+```
 
 ## Instalación y ejecución local
 
@@ -103,7 +108,7 @@ MateCode/
 
 - Node.js
 - npm
-- Una cuenta de Firebase
+- Una cuenta de Firebase.
 - Una cuenta de AWS con acceso a SES para utilizar el envío de correos.
 
 ### 1. Clonar el repositorio
@@ -145,7 +150,7 @@ Completar las variables necesarias con las credenciales correspondientes.
 - `AWS_SECRET_ACCESS_KEY`
 - `SES_FROM_EMAIL`
 
-Las credenciales privadas deben mantenerse exclusivamente en el entorno del servidor. No deben subirse al repositorio.
+Las credenciales privadas deben mantenerse exclusivamente en el entorno del servidor. Nunca deben subirse al repositorio.
 
 ### Configurar Firebase
 
@@ -172,7 +177,7 @@ MateCode utiliza AWS SES para enviar resúmenes de tareas.
 
 El proceso se realiza mediante una función serverless ubicada en `api/send-email.ts`.
 
-Flujo de funcionamiento:
+**Flujo de funcionamiento:**
 
 1. El usuario solicita enviar un resumen desde el Dashboard.
 2. El frontend obtiene el token de autenticación de Firebase.
@@ -184,31 +189,49 @@ Las credenciales de AWS y Firebase Admin se mantienen del lado del servidor para
 
 ## Pruebas y validaciones
 
-El proyecto incluye pruebas automatizadas para componentes y servicios.
+El proyecto incluye pruebas automatizadas para comprobar el funcionamiento de sus principales componentes, servicios y funciones.
 
-Ejecutar las pruebas:
+Las pruebas se realizan utilizando Vitest y React Testing Library.
+
+**Ejecutar todas las pruebas:**
 
 ```bash
 npm run test -- --run
 ```
 
-Ejecutar el análisis de código:
+**Ejecutar el análisis de código:**
 
 ```bash
 npm run lint
 ```
 
-Generar la versión de producción:
+**Generar la versión de producción:**
 
 ```bash
 npm run build
 ```
 
-Las pruebas utilizan Vitest y React Testing Library. Los servicios externos se simulan para comprobar el comportamiento de la aplicación sin depender de conexiones reales.
+### Resultados de las pruebas
+
+Se realizaron pruebas para verificar:
+
+- El funcionamiento de los servicios de tareas.
+- La protección de rutas para usuarios autenticados.
+- Los estados de carga, error y visualización del Dashboard.
+- La creación, finalización y eliminación de tareas.
+- La validación de solicitudes y el manejo de errores en el envío de correos.
+
+**Resultado de la última ejecución:**
+
+- 4 archivos de pruebas ejecutados.
+- 26 pruebas aprobadas.
+- 0 pruebas fallidas.
+
+También se verificó la compilación de producción mediante TypeScript y Vite.
 
 ## Despliegue
 
-La aplicación está desplegada en Vercel.
+La aplicación está desplegada en Vercel y conectada al repositorio de GitHub.
 
 Para realizar un nuevo despliegue:
 
@@ -216,7 +239,7 @@ Para realizar un nuevo despliegue:
 2. Configurar las variables de entorno necesarias en el proyecto.
 3. Verificar la configuración de las funciones serverless.
 4. Realizar el despliegue.
-5. Comprobar el funcionamiento de autenticación, tareas y envío de correos en producción.
+5. Comprobar el funcionamiento de la autenticación, las tareas y el envío de correos en producción.
 
 ## Uso de herramientas de Inteligencia Artificial
 
@@ -253,3 +276,7 @@ La Inteligencia Artificial fue utilizada como herramienta de acompañamiento, no
 Las sugerencias recibidas fueron revisadas, adaptadas y probadas durante el proceso. Las decisiones sobre las funcionalidades, la organización, el diseño y el comportamiento de MateCode se fueron tomando a medida que avanzaba el proyecto.
 
 El uso de estas herramientas también formó parte del aprendizaje, permitiéndome comprender mejor las tecnologías utilizadas y adquirir experiencia en la resolución de problemas reales.
+
+---
+
+**MateCode — Proyecto desarrollado con React y TypeScript.**
