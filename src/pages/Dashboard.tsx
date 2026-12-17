@@ -28,6 +28,9 @@ export default function Dashboard() {
     const [description, setDescription] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+    const [editTitle, setEditTitle] = useState("");
+    const [editDescription, setEditDescription] = useState("");
 
     const sendTaskSummary = async () => {
         if (!user) return;
@@ -136,11 +139,61 @@ export default function Dashboard() {
         }
     };
 
+    const handleStartEdit = (task: Task) => {
+        if (!user || task.userId !== user.uid) return;
+
+        setError("");
+        setEditingTaskId(task.id);
+        setEditTitle(task.title);
+        setEditDescription(task.description);
+    };
+
+    const handleCancelEdit = () => {
+        setEditingTaskId(null);
+        setEditTitle("");
+        setEditDescription("");
+    };
+
+    const handleUpdateTask = async (
+        event: FormEvent<HTMLFormElement>,
+        task: Task
+    ) => {
+        event.preventDefault();
+
+        if (!user || task.userId !== user.uid) return;
+
+        const trimmedTitle = editTitle.trim();
+        if (!trimmedTitle) {
+            setError("El título no puede estar vacío.");
+            return;
+        }
+
+        try {
+            setError("");
+
+            await updateTask(task.id, {
+                title: trimmedTitle,
+                description: editDescription,
+            });
+
+            const updatedTasks = await getUserTasks(user.uid);
+            setTasks(updatedTasks as Task[]);
+
+            handleCancelEdit();
+        } catch {
+            setError("No se pudo actualizar la tarea.");
+        }
+    };
+
     const handleDeleteTask = async (taskId: string) => {
         try {
             if (!user) return;
 
             await deleteTask(taskId);
+
+            if (editingTaskId === taskId) {
+                handleCancelEdit();
+            }
 
             const updatedTasks = await getUserTasks(user.uid);
             setTasks(updatedTasks as Task[]);
@@ -203,18 +256,47 @@ export default function Dashboard() {
                 <ul>
                     {tasks.map((task) => (
                         <li key={task.id}>
-                            <strong>{task.title}</strong>
-                            <p>{task.description}</p>
-                            <span>
-                                {task.completed ? "Completada" : "Pendiente"}
-                            </span>
+                            {editingTaskId === task.id ? (
+                                <form onSubmit={(event) => handleUpdateTask(event, task)}>
+                                    <label htmlFor={`edit-title-${task.id}`}>Título</label>
+                                    <input
+                                        id={`edit-title-${task.id}`}
+                                        value={editTitle}
+                                        onChange={(event) => setEditTitle(event.target.value)}
+                                        required
+                                    />
 
-                            <button onClick={() => handleToggleTask(task)}>
-                                {task.completed ? "Marcar como pendiente" : "Completar tarea"}
-                            </button>
-                            <button onClick={() => handleDeleteTask(task.id)}>
-                                Eliminar tarea
-                            </button>
+                                    <label htmlFor={`edit-description-${task.id}`}>Descripción</label>
+                                    <textarea
+                                        id={`edit-description-${task.id}`}
+                                        value={editDescription}
+                                        onChange={(event) => setEditDescription(event.target.value)}
+                                    />
+
+                                    <button type="submit">Guardar cambios</button>
+                                    <button type="button" onClick={handleCancelEdit}>
+                                        Cancelar
+                                    </button>
+                                </form>
+                            ) : (
+                                <>
+                                    <strong>{task.title}</strong>
+                                    <p>{task.description}</p>
+                                    <span>
+                                        {task.completed ? "Completada" : "Pendiente"}
+                                    </span>
+
+                                    <button onClick={() => handleToggleTask(task)}>
+                                        {task.completed ? "Marcar como pendiente" : "Completar tarea"}
+                                    </button>
+                                    <button type="button" onClick={() => handleStartEdit(task)}>
+                                        Editar
+                                    </button>
+                                    <button onClick={() => handleDeleteTask(task.id)}>
+                                        Eliminar tarea
+                                    </button>
+                                </>
+                            )}
                         </li>
                     ))}
                 </ul>
