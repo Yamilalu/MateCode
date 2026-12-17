@@ -5,21 +5,23 @@ import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 
 const getFirebaseAuth = () => {
-    const projectId = process.env.FIREBASE_PROJECT_ID;
-    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-    const privateKey = process.env.FIREBASE_PRIVATE_KEY;
+    const encoded = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
 
-    if (!projectId || !clientEmail || !privateKey) {
-        throw new Error("Faltan credenciales de Firebase Admin.");
+    if (!encoded) {
+        throw new Error("Falta configurar FIREBASE_SERVICE_ACCOUNT_BASE64.");
     }
+
+    const serviceAccount = JSON.parse(
+        Buffer.from(encoded, "base64").toString("utf8")
+    );
 
     const app =
         getApps()[0] ||
         initializeApp({
             credential: cert({
-                projectId,
-                clientEmail,
-                privateKey: privateKey.replace(/\\n/g, "\n"),
+                projectId: serviceAccount.project_id,
+                clientEmail: serviceAccount.client_email,
+                privateKey: serviceAccount.private_key,
             }),
         });
 
