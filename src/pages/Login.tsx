@@ -1,7 +1,8 @@
 
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { loginUser } from "../services/authService";
+import { loginUser, loginWithGoogle } from "../services/authService";
+import { BookIcon, GoogleIcon, MagicDivider } from "../components/MagicIcons";
 
 export default function Login() {
     const navigate = useNavigate();
@@ -26,41 +27,97 @@ export default function Login() {
         }
     };
 
+    const handleGoogleLogin = async () => {
+        setError("");
+        setLoading(true);
+
+        try {
+            await loginWithGoogle();
+            navigate("/dashboard");
+        } catch {
+            setError("No se pudo iniciar sesión con Google. Intentá nuevamente.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
-        <main>
-            <h1>Iniciar sesión</h1>
+        <main className="auth-shell">
+            <section className="surface-card auth-card">
+                <header className="auth-header">
+                    <span className="brand-emblem">
+                        <BookIcon size={23} />
+                    </span>
+                    <span className="auth-brand">MateCode</span>
+                    <h1 className="auth-title">Iniciar sesión</h1>
+                    <p className="auth-subtitle">
+                        Ingresá a tu espacio personal para organizar y seguir tus tareas.
+                    </p>
+                </header>
 
-            <form onSubmit={handleSubmit}>
-                <label htmlFor="email">Email</label>
-                <input
-                    id="email"
-                    type="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    required
-                />
+                <MagicDivider />
 
-                <label htmlFor="password">Contraseña</label>
-                <input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    required
-                />
+                <form className="clean-form" onSubmit={handleSubmit}>
+                    <div className="form-field">
+                        <label htmlFor="email">Email</label>
+                        <input
+                            id="email"
+                            type="email"
+                            placeholder="tu.nombre@correo.com"
+                            value={email}
+                            onChange={(event) => setEmail(event.target.value)}
+                            required
+                        />
+                    </div>
 
-                {error && <p role="alert">{error}</p>}
+                    <div className="form-field">
+                        <label htmlFor="password">Contraseña</label>
+                        <input
+                            id="password"
+                            type="password"
+                            placeholder="••••••••"
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            required
+                        />
+                    </div>
 
-                <button type="submit" disabled={loading}>
-                    {loading ? "Ingresando..." : "Ingresar"}
+                    {error && (
+                        <p className="soft-alert" role="alert">
+                            {error}
+                        </p>
+                    )}
+
+                    <button
+                        className="btn btn-primary auth-submit"
+                        type="submit"
+                        disabled={loading}
+                    >
+                        {loading ? "Ingresando..." : "Ingresar"}
+                    </button>
+                </form>
+
+                <div className="auth-divider">
+                    <span>o también podés</span>
+                </div>
+
+                <button
+                    className="btn btn-google"
+                    type="button"
+                    onClick={handleGoogleLogin}
+                    disabled={loading}
+                >
+                    <GoogleIcon size={18} />
+                    Continuar con Google
                 </button>
-            </form>
 
-
-            <p>
-                ¿No tenés una cuenta? <Link to="/register">Crear cuenta</Link>
-            </p>
-
+                <p className="auth-footer">
+                    ¿No tenés una cuenta?{" "}
+                    <Link className="auth-link" to="/register">
+                        Crear cuenta
+                    </Link>
+                </p>
+            </section>
         </main>
     );
 }

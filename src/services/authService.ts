@@ -3,9 +3,20 @@ import {
     signInWithEmailAndPassword,
     signOut,
     updateProfile,
+    GoogleAuthProvider,
+    signInWithPopup,
 } from "firebase/auth";
 
 import { auth } from "./firebase";
+
+// Iniciar sesión con Google
+export const loginWithGoogle = async () => {
+    const provider = new GoogleAuthProvider();
+
+    const userCredential = await signInWithPopup(auth, provider);
+
+    return userCredential.user;
+};
 
 // Registrar un usuario
 export const registerUser = async (

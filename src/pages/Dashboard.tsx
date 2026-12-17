@@ -9,6 +9,15 @@ import {
     updateTask,
     deleteTask,
 } from "../services/taskService";
+import {
+    BookIcon,
+    CheckSealIcon,
+    EnvelopeIcon,
+    MagicDivider,
+    QuillIcon,
+    SparkleIcon,
+    TrashIcon,
+} from "../components/MagicIcons";
 
 interface Task {
     id: string;
@@ -140,7 +149,7 @@ export default function Dashboard() {
     };
 
     const handleStartEdit = (task: Task) => {
-        if (!user || task.userId !== user.uid) return;
+        if (!user || task.userId !== user.uid || task.completed) return;
 
         setError("");
         setEditingTaskId(task.id);
@@ -160,7 +169,7 @@ export default function Dashboard() {
     ) => {
         event.preventDefault();
 
-        if (!user || task.userId !== user.uid) return;
+        if (!user || task.userId !== user.uid || task.completed) return;
 
         const trimmedTitle = editTitle.trim();
         if (!trimmedTitle) {
@@ -211,96 +220,262 @@ export default function Dashboard() {
         }
     };
 
+    const pendingCount = tasks.filter((task) => !task.completed).length;
+    const completedCount = tasks.length - pendingCount;
+
     return (
-        <main>
-            <h1>Mis tareas</h1>
+        <main className="dashboard-page">
+            <header className="dashboard-header">
+                <div className="dashboard-brand-group">
+                    <span className="brand-emblem">
+                        <BookIcon size={23} />
+                    </span>
+                    <div className="dashboard-title-wrap">
+                        <span className="dashboard-kicker">MateCode · Espacio Personal</span>
+                        <h1 className="dashboard-title">Mis tareas</h1>
+                        <p className="dashboard-welcome">
+                            Bienvenido/a, <strong>{user?.displayName}</strong>
+                        </p>
+                    </div>
+                </div>
 
-            <p>Bienvenido/a, {user?.displayName}</p>
+                <div className="dashboard-actions">
+                    <button
+                        className="btn btn-rose"
+                        type="button"
+                        onClick={sendTaskSummary}
+                    >
+                        <EnvelopeIcon size={16} />
+                        Enviar resumen a mi correo
+                    </button>
 
-            <button onClick={handleLogout}>Cerrar sesión</button>
+                    <button
+                        className="btn btn-outline"
+                        type="button"
+                        onClick={handleLogout}
+                    >
+                        Cerrar sesión
+                    </button>
+                </div>
+            </header>
 
-            <button onClick={sendTaskSummary}>
-                Enviar resumen a mi correo
-            </button>
-
-            <h2>Crear una tarea</h2>
-
-            <form onSubmit={handleCreateTask}>
-                <label htmlFor="title">Título</label>
-                <input
-                    id="title"
-                    value={title}
-                    onChange={(event) => setTitle(event.target.value)}
-                    required
-                />
-
-                <label htmlFor="description">Descripción</label>
-                <textarea
-                    id="description"
-                    value={description}
-                    onChange={(event) => setDescription(event.target.value)}
-                />
-
-                <button type="submit">Agregar tarea</button>
-            </form>
-
-            {error && <p role="alert">{error}</p>}
-
-            <h2>Mis tareas pendientes</h2>
-
-            {loading ? (
-                <p>Cargando tareas...</p>
-            ) : tasks.length === 0 ? (
-                <p>Todavía no tenés tareas.</p>
-            ) : (
-                <ul>
-                    {tasks.map((task) => (
-                        <li key={task.id}>
-                            {editingTaskId === task.id ? (
-                                <form onSubmit={(event) => handleUpdateTask(event, task)}>
-                                    <label htmlFor={`edit-title-${task.id}`}>Título</label>
-                                    <input
-                                        id={`edit-title-${task.id}`}
-                                        value={editTitle}
-                                        onChange={(event) => setEditTitle(event.target.value)}
-                                        required
-                                    />
-
-                                    <label htmlFor={`edit-description-${task.id}`}>Descripción</label>
-                                    <textarea
-                                        id={`edit-description-${task.id}`}
-                                        value={editDescription}
-                                        onChange={(event) => setEditDescription(event.target.value)}
-                                    />
-
-                                    <button type="submit">Guardar cambios</button>
-                                    <button type="button" onClick={handleCancelEdit}>
-                                        Cancelar
-                                    </button>
-                                </form>
-                            ) : (
-                                <>
-                                    <strong>{task.title}</strong>
-                                    <p>{task.description}</p>
-                                    <span>
-                                        {task.completed ? "Completada" : "Pendiente"}
-                                    </span>
-
-                                    <button onClick={() => handleToggleTask(task)}>
-                                        {task.completed ? "Marcar como pendiente" : "Completar tarea"}
-                                    </button>
-                                    <button type="button" onClick={() => handleStartEdit(task)}>
-                                        Editar
-                                    </button>
-                                    <button onClick={() => handleDeleteTask(task.id)}>
-                                        Eliminar tarea
-                                    </button>
-                                </>
-                            )}
-                        </li>
-                    ))}
-                </ul>
+            {error && (
+                <p className="soft-alert" role="alert">
+                    {error}
+                </p>
             )}
+
+            <div className="dashboard-grid">
+                <section className="surface-card composer-card">
+                    <span className="eyebrow-tag">
+                        <SparkleIcon size={12} />
+                        Nueva nota
+                    </span>
+                    <h2 className="section-heading">
+                        <QuillIcon size={18} />
+                        Crear una tarea
+                    </h2>
+                    <p className="section-subtitle">
+                        Organizá tus pendientes de forma clara y simple.
+                    </p>
+
+                    <MagicDivider />
+
+                    <form className="clean-form" onSubmit={handleCreateTask}>
+                        <div className="form-field">
+                            <label htmlFor="title">Título</label>
+                            <input
+                                id="title"
+                                placeholder="Ej: Revisar presentación del proyecto..."
+                                value={title}
+                                onChange={(event) => setTitle(event.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="form-field">
+                            <label htmlFor="description">Descripción</label>
+                            <textarea
+                                id="description"
+                                placeholder="Detalles, notas o pasos a seguir..."
+                                value={description}
+                                onChange={(event) => setDescription(event.target.value)}
+                            />
+                        </div>
+
+                        <button className="btn btn-primary" type="submit">
+                            <QuillIcon size={16} />
+                            Agregar tarea
+                        </button>
+                    </form>
+                </section>
+
+                <section className="tasks-section">
+                    <div className="tasks-section-header">
+                        <h2 className="tasks-section-title">
+                            <SparkleIcon size={18} />
+                            Mis tareas pendientes
+                        </h2>
+
+                        {!loading && tasks.length > 0 && (
+                            <div className="tasks-stats">
+                                <span className="stat-pill">
+                                    {pendingCount} {pendingCount === 1 ? "pendiente" : "pendientes"}
+                                </span>
+                                <span className="stat-pill stat-pill--done">
+                                    {completedCount} {completedCount === 1 ? "completada" : "completadas"}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+
+                    {loading ? (
+                        <div className="surface-card empty-state-card">
+                            <span className="brand-emblem">
+                                <SparkleIcon size={20} />
+                            </span>
+                            <p>Cargando tareas...</p>
+                        </div>
+                    ) : tasks.length === 0 ? (
+                        <div className="surface-card empty-state-card">
+                            <span className="brand-emblem">
+                                <BookIcon size={22} />
+                            </span>
+                            <h3>Tu lista está despejada</h3>
+                            <p>Todavía no tenés tareas.</p>
+                        </div>
+                    ) : (
+                        <ul className="task-list">
+                            {tasks.map((task) => {
+                                const isEditing = editingTaskId === task.id && !task.completed;
+                                const cardClass = [
+                                    "surface-card",
+                                    "task-card",
+                                    task.completed ? "task-card--completed" : "",
+                                    isEditing ? "task-card--editing" : "",
+                                ]
+                                    .filter(Boolean)
+                                    .join(" ");
+
+                                return (
+                                    <li key={task.id} className={cardClass}>
+                                        {isEditing ? (
+                                            <form
+                                                className="clean-form"
+                                                onSubmit={(event) => handleUpdateTask(event, task)}
+                                            >
+                                                <div className="task-edit-header">
+                                                    <QuillIcon size={15} />
+                                                    <span>Editando tarea</span>
+                                                </div>
+
+                                                <div className="form-field">
+                                                    <label htmlFor={`edit-title-${task.id}`}>
+                                                        Título
+                                                    </label>
+                                                    <input
+                                                        id={`edit-title-${task.id}`}
+                                                        value={editTitle}
+                                                        onChange={(event) =>
+                                                            setEditTitle(event.target.value)
+                                                        }
+                                                        required
+                                                    />
+                                                </div>
+
+                                                <div className="form-field">
+                                                    <label htmlFor={`edit-description-${task.id}`}>
+                                                        Descripción
+                                                    </label>
+                                                    <textarea
+                                                        id={`edit-description-${task.id}`}
+                                                        value={editDescription}
+                                                        onChange={(event) =>
+                                                            setEditDescription(event.target.value)
+                                                        }
+                                                    />
+                                                </div>
+
+                                                <div className="task-edit-actions">
+                                                    <button
+                                                        className="btn btn-primary btn-sm"
+                                                        type="submit"
+                                                    >
+                                                        <CheckSealIcon size={15} />
+                                                        Guardar cambios
+                                                    </button>
+                                                    <button
+                                                        className="btn btn-outline btn-sm"
+                                                        type="button"
+                                                        onClick={handleCancelEdit}
+                                                    >
+                                                        Cancelar
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        ) : (
+                                            <>
+                                                <div className="task-card-top">
+                                                    <strong className="task-card-title">
+                                                        {task.title}
+                                                    </strong>
+                                                    <span
+                                                        className={`task-badge ${
+                                                            task.completed
+                                                                ? "task-badge--completed"
+                                                                : "task-badge--pending"
+                                                        }`}
+                                                    >
+                                                        <SparkleIcon size={11} />
+                                                        {task.completed ? "Completada" : "Pendiente"}
+                                                    </span>
+                                                </div>
+
+                                                {task.description && (
+                                                    <p className="task-card-description">
+                                                        {task.description}
+                                                    </p>
+                                                )}
+
+                                                <div className="task-card-actions">
+                                                    <button
+                                                        className="btn btn-sky btn-sm"
+                                                        type="button"
+                                                        onClick={() => handleToggleTask(task)}
+                                                    >
+                                                        <CheckSealIcon size={15} />
+                                                        {task.completed
+                                                            ? "Marcar como pendiente"
+                                                            : "Completar tarea"}
+                                                    </button>
+                                                    {!task.completed && (
+                                                        <button
+                                                            className="btn btn-rose btn-sm"
+                                                            type="button"
+                                                            onClick={() => handleStartEdit(task)}
+                                                        >
+                                                            <QuillIcon size={15} />
+                                                            Editar
+                                                        </button>
+                                                    )}
+                                                    <button
+                                                        className="btn btn-danger-soft btn-sm"
+                                                        type="button"
+                                                        onClick={() => handleDeleteTask(task.id)}
+                                                    >
+                                                        <TrashIcon size={15} />
+                                                        Eliminar tarea
+                                                    </button>
+                                                </div>
+                                            </>
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
+                </section>
+            </div>
         </main>
     );
 }

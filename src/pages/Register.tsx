@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { registerUser } from "../services/authService";
+import { MagicDivider, SparkleIcon } from "../components/MagicIcons";
 
 export default function Register() {
     const navigate = useNavigate();
@@ -28,44 +29,74 @@ export default function Register() {
     };
 
     return (
-        <main>
-            <h1>Crear cuenta</h1>
+        <main className="auth-shell">
+            <section className="surface-card auth-card">
+                <header className="auth-header">
+                    <span className="brand-emblem">
+                        <SparkleIcon size={23} />
+                    </span>
+                    <span className="auth-brand">MateCode</span>
+                    <h1 className="auth-title">Crear cuenta</h1>
+                    <p className="auth-subtitle">
+                        Creá tu cuenta para empezar a organizar tu día con claridad.
+                    </p>
+                </header>
 
-            <form onSubmit={handleSubmit}>
-                <label htmlFor="name">Nombre</label>
-                <input
-                    id="name"
-                    type="text"
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    required
-                />
+                <MagicDivider />
 
-                <label htmlFor="email">Email</label>
-                <input
-                    id="email"
-                    type="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    required
-                />
+                <form className="clean-form" onSubmit={handleSubmit}>
+                    <div className="form-field">
+                        <label htmlFor="name">Nombre</label>
+                        <input
+                            id="name"
+                            type="text"
+                            placeholder="Tu nombre completo"
+                            value={name}
+                            onChange={(event) => setName(event.target.value)}
+                            required
+                        />
+                    </div>
 
-                <label htmlFor="password">Contraseña</label>
-                <input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    minLength={6}
-                    required
-                />
+                    <div className="form-field">
+                        <label htmlFor="email">Email</label>
+                        <input
+                            id="email"
+                            type="email"
+                            placeholder="tu.nombre@correo.com"
+                            value={email}
+                            onChange={(event) => setEmail(event.target.value)}
+                            required
+                        />
+                    </div>
 
-                {error && <p role="alert">{error}</p>}
+                    <div className="form-field">
+                        <label htmlFor="password">Contraseña</label>
+                        <input
+                            id="password"
+                            type="password"
+                            placeholder="Mínimo 6 caracteres"
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            minLength={6}
+                            required
+                        />
+                    </div>
 
-                <button type="submit" disabled={loading}>
-                    {loading ? "Creando cuenta..." : "Registrarme"}
-                </button>
-            </form>
+                    {error && (
+                        <p className="soft-alert" role="alert">
+                            {error}
+                        </p>
+                    )}
+
+                    <button
+                        className="btn btn-primary auth-submit"
+                        type="submit"
+                        disabled={loading}
+                    >
+                        {loading ? "Creando cuenta..." : "Registrarme"}
+                    </button>
+                </form>
+            </section>
         </main>
     );
 }
