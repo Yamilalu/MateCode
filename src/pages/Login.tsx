@@ -26,10 +26,6 @@ export default function Login() {
         }
     };
 
-    <p>
-        ¿No tenés una cuenta? <Link to="/register">Crear cuenta</Link>
-    </p>
-
     return (
         <main>
             <h1>Iniciar sesión</h1>
@@ -59,6 +55,12 @@ export default function Login() {
                     {loading ? "Ingresando..." : "Ingresar"}
                 </button>
             </form>
+
+
+            <p>
+                ¿No tenés una cuenta? <Link to="/register">Crear cuenta</Link>
+            </p>
+
         </main>
     );
 }
