@@ -4,7 +4,7 @@ MateCode es una aplicación web desarrollada con React y TypeScript que permite 
 
 La aplicación cuenta con autenticación de usuarios, almacenamiento persistente en Firebase y una interfaz adaptable a distintos dispositivos.
 
-## 🚀 Demo
+## Demo
 
 **Aplicación en producción:** https://mate-code-navy.vercel.app/
 
