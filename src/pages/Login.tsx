@@ -1,6 +1,6 @@
 
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { loginUser } from "../services/authService";
 
 export default function Login() {
@@ -25,6 +25,10 @@ export default function Login() {
             setLoading(false);
         }
     };
+
+    <p>
+        ¿No tenés una cuenta? <Link to="/register">Crear cuenta</Link>
+    </p>
 
     return (
         <main>
